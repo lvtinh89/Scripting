@@ -8,7 +8,8 @@
 
 # 功能: 1.去除播放广告 2.歌手/专辑列表正常展示 3.去除随机播放。注意：音质不能设置为超高 (# Tính năng: 1. Xóa quảng cáo phát lại 2. Hiển thị danh sách nghệ sĩ/album bình thường 3. Xóa chế độ phát ngẫu nhiên. Lưu ý: Không thể đặt chất lượng âm thanh lên mức cực cao)
 # 兼容歌手/专辑列表在 iPhone 上的展示。
-;^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com(?::443)?\/(?:artistview\/v1\/artist|album-entity-view\/v2\/album)\/ url script-request-header https://raw.githubusercontent.com/app2smile/rules/master/js/spotify-json.js 
+^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com(?::443)?\/(?:artistview\/v1\/artist|album-entity-view\/v2\/album)\/ url script-request-header https://raw.githubusercontent.com/app2smile/rules/master/js/spotify-json.js 
+
 # 清理新版首页、搜索页与滚动列表中的广告内容，数据格式不匹配时原样放行。
 ^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com(?::443)?\/browsita\/v\d+\/browse url script-response-body https://raw.githubusercontent.com/devchristian1337/loon-plugins/main/Scripts/Spotify/spot-NoSearchAd.js
 ^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com(?::443)?\/casita\/v\d+\/home(?:[/?]|$) url script-response-body https://raw.githubusercontent.com/kiki0-zz/QX_rules/main/js/spotify-home-kiki.js
