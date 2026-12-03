@@ -1,5 +1,5 @@
-#!name=App🎊PomodoroToDo
-#!category= 🗒️PomodoroToDo
+#!name=🗒️PomodoroToDo
+#!category= App🎊
 #!desc=PomodoroToDo Premium
 [MITM]
 hostname = %APPEND% www.focustodo.net
