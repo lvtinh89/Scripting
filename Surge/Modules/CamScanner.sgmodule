@@ -1,5 +1,5 @@
-#!name=📋CamScanner (>=iOS15)
-#!category= App🎊
+#!name=App📋CamScanner (>=iOS15)
+#!category= App📲🎊
 #!desc=CamScanner Premium
 [MITM]
 hostname = %APPEND% *.camscanner.com, *.intsig.net
