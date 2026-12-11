@@ -2,6 +2,10 @@
 #!category=Surge 🐍lvtinh89
 #!desc= 📱 Tính năng định tuyến phản xạ để làm mới ứng dụng của AlStore
 
+[General]
+;ipv6-vif = disabled
+;tun-included-routes = %INSERT% 10.7.0.1/32
+
 [IP Rewrite]
 #===Refresh AlStore===#
 10.7.0.1 = reflect
