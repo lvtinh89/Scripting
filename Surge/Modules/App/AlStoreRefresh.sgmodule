@@ -1,0 +1,7 @@
+#!name= Surge 👉AlStore Refresh
+#!category=Surge 🐍lvtinh89
+#!desc= 📱 Tính năng định tuyến phản xạ để làm mới ứng dụng của AlStore
+
+[IP Rewrite]
+#===Refresh AlStore===#
+10.7.0.1 = reflect
