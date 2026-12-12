@@ -1,18 +1,42 @@
 # Quantumult X 必须在 [general] 部分加入以下代码: udp_drop_list=443
 # 功能: 1.去除播放广告 2.歌手/专辑列表正常展示 3.去除随机播放。注意：音质不能设置为超高 (# Tính năng: 1. Xóa quảng cáo phát lại 2. Hiển thị danh sách nghệ sĩ/album bình thường 3. Xóa chế độ phát ngẫu nhiên. Lưu ý: Không thể đặt chất lượng âm thanh lên mức cực cao)
-hostname = spclient.wg.spotify.com, *spclient.spotify.com, gae2-spclient.spotify.com, guc3-spclient.spotify.com
-^https:\/\/(spclient\.wg\.spotify\.com|.*-spclient\.spotify\.com(:443)?)\/user-customization-service\/v1\/customize$ url script-request-header https://raw.githubusercontent.com/app2smile/rules/master/js/spotify-qx-header.js
-^https:\/\/(spclient\.wg\.spotify\.com|.*-spclient\.spotify\.com(:443)?)\/(bootstrap\/v1\/bootstrap|user-customization-service\/v1\/customize)$ url script-response-body https://raw.githubusercontent.com/app2smile/rules/master/js/spotify-proto.js
-^https:\/\/(spclient\.wg\.spotify\.com|.*-spclient\.spotify\.com(:443)?)\/(artistview\/v1\/artist|album-entity-view\/v2\/album)\/ url script-request-header https://raw.githubusercontent.com/app2smile/rules/master/js/spotify-json.js
-^https:\/\/gae2-spclient\.spotify\.com:443\/ad url reject
-^https?:\/\/(?>gae2-spclient|guc3-spclient|spclient\.wg)\.spotify\.com(:443)?\/pendragon\/ url reject-dict
-^https?:\/\/(?>gae2-spclient|guc3-spclient|spclient\.wg)\.spotify\.com(:443)?\/artistview\/v1\/artist\/(.*)&platform=iphone url 302 https://$1.spotify.com/artistview/v1/artist/$2&platform=ipad
-^https?:\/\/(?>gae2-spclient|guc3-spclient|spclient\.wg)\.spotify\.com(:443)?\/(?>ad-logic|ads|.+ad_slot|.+banners|.+canvases|.+cards|.+crashlytics|.+doubleclick.net|.+enabled-tracks|.+event|.+sponsored|.+promoted) url reject-img
+#!desc=Spotify 去广告 + 会员解锁（新核心 eevee），脚本由 HePazz/proxy-modules 镜像并每日自动同步上游
+# Spotify 新核心：spot-proto-eevee（2026-11-30，Luzika0/shadow-block-ads）
+# 脚本由 HePazz/proxy-modules 镜像并自动同步，作者更新后本仓库每天自动拉取。
+# 用法（二选一）：
+# ① 把这个文件导入 QX「复写 - 引用资源」；
+# ② 或把下面 [rewrite_local] 的内容粘进你 QX 配置的 [rewrite_local]，
+#    再把 [mitm] 的 hostname 加进你配置的 [mitm]。
+# 重要：先禁用/删掉原来那条 app2smile 的 Spotify 模块，两套不要同时开，
+# 同一个接口跑两遍 protobuf 改写，自己就会打架。
+# 注意：eevee 是 2026-11-30 才出的新核心，来源是个 0 星的新仓库，
+# 最新不等于已验证。之前 ev3 也是最新，照样 10 秒跳。
+# 如果换了还跳，问题不在脚本，是你那个破解版 Spotify 自带的解锁
+# 和重写模块打架，先做干净测试：开 override、关两个重写、重启播一首。
 
-#devchristian1337
-^https:\/\/(.*-spclient\.spotify\.com(:443)?|spclient\.wg\.spotify\.com)\/gabo-receiver-service url script-request-header https://raw.githubusercontent.com/devchristian1337/loon-plugins/refs/heads/main/Scripts/Spotify/spot-gabo.js
-^https:\/\/(spclient\.wg\.spotify\.com|.*-spclient\.spotify\.com(:443)?)\/browsita\/v.\/browse url script-response-body https://raw.githubusercontent.com/devchristian1337/loon-plugins/refs/heads/main/Scripts/Spotify/spot-NoSearchAd.js
-^https:\/\/(spclient\.wg\.spotify\.com|.*-spclient\.spotify\.com(:443)?)\/casita\/v.\/home\/ url script-response-body https://raw.githubusercontent.com/devchristian1337/loon-plugins/refs/heads/main/Scripts/Spotify/spot-NoHomeAd.js
-^https:\/\/(spclient\.wg\.spotify\.com|.*-spclient\.spotify\.com(:443)?)\/scrollsita\/v.\/scroll\/spotify url script-response-body https://raw.githubusercontent.com/devchristian1337/loon-plugins/refs/heads/main/Scripts/Spotify/spot-NoScrollAd.js
-^https:\/\/(spclient\.wg\.spotify\.com|.*-spclient\.spotify\.com(:443)?)\/(bootstrap\/v1\/bootstrap|user-customization-service\/v1\/customize)(\?.*)?$ url script-response-body https://raw.githubusercontent.com/devchristian1337/loon-plugins/refs/heads/main/Scripts/Spotify/spot-proto-ev3.js
-^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com(?::443)?\/(?:remote-config-resolver\/v\d+\/configuration|nebula\/v\d+\/configuration\/attributes)(?:\?[^#]*)?$ url script-response-body https://raw.githubusercontent.com/devchristian1337/loon-plugins/refs/heads/main/Scripts/Spotify/spot-proto-ev3.js
+[rewrite_local]
+# 去 if-none-match 头，防止 Spotify 返回缓存的配置
+# 注意：QX 没有 Surge 的 request-header-del 写法，删头必须走 script-request-header 脚本
+# 末尾用 (\?.*)?$，因为 customize 请求常带 ? 参数，写 $ 会匹配不上
+^https:\/\/spclient\.wg\.spotify\.com\/user-customization-service\/v1\/customize(\?.*)?$ url script-request-header https://raw.githubusercontent.com/HePazz/proxy-modules/main/Spotify/spot-del-if-none-match.js
+
+# 广告请求拦截
+^https:\/\/(spclient\.wg|.*-spclient)\.spotify\.com\/pendragon url reject-dict
+^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com\/(?:ads\/|ad-logic\/|[^?#]*\/ad-on-app-open|premium-marketing\/upsellOffer) url reject
+
+# gabo 广告上报
+^https:\/\/(.*-spclient\.spotify\.com|spclient\.wg\.spotify\.com)\/gabo-receiver-service url script-request-header https://raw.githubusercontent.com/HePazz/proxy-modules/main/Spotify/spot-gabo.js
+
+# 搜索页 / 首页 / 滚动流广告
+^https:\/\/(spclient\.wg\.spotify\.com|.*-spclient\.spotify\.com)\/browsita\/v.\/browse url script-response-body https://raw.githubusercontent.com/HePazz/proxy-modules/main/Spotify/spot-NoSearchAd.js
+^https:\/\/(spclient\.wg\.spotify\.com|.*-spclient\.spotify\.com)\/casita\/v.\/home\/ url script-response-body https://raw.githubusercontent.com/HePazz/proxy-modules/main/Spotify/spot-NoHomeAd.js
+^https:\/\/(spclient\.wg\.spotify\.com|.*-spclient\.spotify\.com)\/scrollsita\/v.\/scroll\/spotify url script-response-body https://raw.githubusercontent.com/HePazz/proxy-modules/main/Spotify/spot-NoScrollAd.js
+
+# 核心解锁：bootstrap / customize 走新核心 eevee（2026-11-30）
+^https:\/\/(spclient\.wg\.spotify\.com|.*-spclient\.spotify\.com)\/(bootstrap\/v1\/bootstrap|user-customization-service\/v1\/customize) url script-response-body https://raw.githubusercontent.com/HePazz/proxy-modules/main/Spotify/spot-proto-eevee.js
+
+# 新版 App（9.1.98+）的配置接口仍走 ev3（和 eevee 不是同一个接口，不冲突）
+^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com\/(?:remote-config-resolver\/v\d+\/configuration|nebula\/v\d+\/configuration\/attributes) url script-response-body https://raw.githubusercontent.com/HePazz/proxy-modules/main/Spotify/spot-proto-ev3.js
+
+[mitm]
+hostname = %APPEND% spclient.wg.spotify.com, *spclient.spotify.com
