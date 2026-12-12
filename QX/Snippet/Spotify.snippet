@@ -14,7 +14,7 @@
 # 如果换了还跳，问题不在脚本，是你那个破解版 Spotify 自带的解锁
 # 和重写模块打架，先做干净测试：开 override、关两个重写、重启播一首。
 
-[rewrite_local]
+#[rewrite_local]
 # 去 if-none-match 头，防止 Spotify 返回缓存的配置
 # 注意：QX 没有 Surge 的 request-header-del 写法，删头必须走 script-request-header 脚本
 # 末尾用 (\?.*)?$，因为 customize 请求常带 ? 参数，写 $ 会匹配不上
@@ -38,5 +38,5 @@
 # 新版 App（9.1.98+）的配置接口仍走 ev3（和 eevee 不是同一个接口，不冲突）
 ^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com\/(?:remote-config-resolver\/v\d+\/configuration|nebula\/v\d+\/configuration\/attributes) url script-response-body https://raw.githubusercontent.com/HePazz/proxy-modules/main/Spotify/spot-proto-ev3.js
 
-[mitm]
+#[mitm]
 hostname = %APPEND% spclient.wg.spotify.com, *spclient.spotify.com
