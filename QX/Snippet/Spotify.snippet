@@ -5,6 +5,9 @@
 
 hostname = spclient.wg.spotify.com, *-spclient.spotify.com
 
+^https:\/\/.*spotify\.com.*\/ads\/ url reject
+^https:\/\/.*spotify\.com.*\/ad-logic\/ url reject
+
 ^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com(?::443)?\/(?:(?:ads|ad-logic)\/[^?#]*|premium-marketing\/upsellOffer\/?|(?:[^/?#]+\/)*ad-on-app-open\/?)(?:\?[^#]*)?$ url reject
 ^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com(?::443)?\/browsita\/v\d+\/browse(?=[/?#]|$) url script-response-body https://raw.githubusercontent.com/enenen521/QL/main/Scripts/SpotifyFeedFilters/spot-NoSearchAd.js
 ^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com(?::443)?\/casita\/v\d+\/home\/ url script-response-body https://raw.githubusercontent.com/enenen521/QL/main/Scripts/SpotifyFeedFilters/spot-NoHomeAd.js
@@ -18,6 +21,3 @@ hostname = spclient.wg.spotify.com, *-spclient.spotify.com
 
 # 可选：去掉条件请求头，避免服务端 304 让 App 继续用未改写的本地缓存（仓库已有脚本，此前未被任何配置引用）
 ^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com(?::443)?\/(?:remote-config-resolver|nebula)\/ url script-request-header https://raw.githubusercontent.com/enenen521/QL/main/Scripts/spot-del-inm.js
-
-^https:\/\/.*spotify\.com.*\/ads\/ url reject
-^https:\/\/.*spotify\.com.*\/ad-logic\/ url reject
