@@ -1,18 +1,10 @@
-console.log("Auto-generated gabo response");
+// Adapted from devchristian1337/loon-plugins (MIT, see LICENSE).
+// Quantumult X script-echo-response expects the response object directly.
 $done({
-  response: {
-    status: 200,
-    headers: {
-    "cache-control": "no-cache",
-    "content-length": "0",
-    "server-timing": "edge;dur=666",
-    "strict-transport-security": "max-age=31536000",
-    "x-content-type-options": "nosniff",
-    "alt-svc": 'h3=":443"; ma=2592000,h3-29=":443"; ma=2592000',
-    "date": new Date().toUTCString(),
-    "server": "envoy",
-    "via": "HTTP/2 edgeproxy, 1.1 google"
-    },
-    body: ""
-  }
+  status: "HTTP/1.1 200 OK",
+  headers: {
+    "Cache-Control": "no-cache",
+    "Content-Length": "0"
+  },
+  body: ""
 });
