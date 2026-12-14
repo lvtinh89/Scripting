@@ -9,15 +9,16 @@ hostname = spclient.wg.spotify.com, *-spclient.spotify.com
 ^https:\/\/.*spotify\.com.*\/ad-logic\/ url reject
 ^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com(?::443)?\/(?:(?:ads|ad-logic)\/[^?#]*|premium-marketing\/upsellOffer\/?|(?:[^/?#]+\/)*ad-on-app-open\/?)(?:\?[^#]*)?$ url reject
 
+# 可选：去掉条件请求头，避免服务端 304 让 App 继续用未改写的本地缓存（仓库已有脚本，此前未被任何配置引用）(Tùy chọn: Xóa tiêu đề yêu cầu có điều kiện để tránh lỗi 304 trên máy chủ và cho phép ứng dụng tiếp tục sử dụng bộ nhớ cache cục bộ không thay đổi (tập lệnh đã tồn tại trong kho lưu trữ và chưa được tham chiếu bởi bất kỳ cấu hình nào trước đó).
+# https://raw.githubusercontent.com/lvtinh89/Scripting/refs/heads/master/Spotify/devchristian1337/spot-del-inm.js --> có chứa câu lệnh ìheader-del if-none-match trong [Header Rewrite] của Surge
+^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com(?::443)?\/(?:remote-config-resolver|nebula)\/ url script-request-header https://raw.githubusercontent.com/enenen521/QL/main/Scripts/spot-del-inm.js
+
+^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com(?::443)?\/gabo-receiver-service\/v\d+\/events(?:\?[^#]*)?$ url script-echo-response https://raw.githubusercontent.com/enenen521/QL/main/Scripts/SpotifyFeedFilters/spot-gabo.js
 ^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com(?::443)?\/browsita\/v\d+\/browse(?=[/?#]|$) url script-response-body https://raw.githubusercontent.com/enenen521/QL/main/Scripts/SpotifyFeedFilters/spot-NoSearchAd.js
 ^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com(?::443)?\/casita\/v\d+\/home\/ url script-response-body https://raw.githubusercontent.com/enenen521/QL/main/Scripts/SpotifyFeedFilters/spot-NoHomeAd.js
 ^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com(?::443)?\/scrollsita\/v\d+\/scroll\/spotify(?=[/?#]|$) url script-response-body https://raw.githubusercontent.com/enenen521/QL/main/Scripts/SpotifyFeedFilters/spot-NoScrollAd.js
-^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com(?::443)?\/gabo-receiver-service\/v\d+\/events(?:\?[^#]*)?$ url script-echo-response https://raw.githubusercontent.com/enenen521/QL/main/Scripts/SpotifyFeedFilters/spot-gabo.js
 
 # Premium 属性注入（spot-proto-ev3.js 处理 4 个端点：bootstrap / customize / remote-config-resolver / nebula attributes）
 # 自托管副本仅改动 1 处：读取响应体改为优先取 $response.bodyBytes（QX 二进制写法，与仓库其余 4 个脚本同一思路）
 # 本文件 SHA-256 2f9617f392ac5f9ee3de1c1da31d3cc1935d91722d523a0bc02d0116bda82e82（上游原版为 2e71f12635099911fa78fbefaa6f04d1739e5b0f2794f4656550543c707c6940）
 ^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com(?::443)?\/(?:bootstrap\/v1\/bootstrap|user-customization-service\/v1\/customize|remote-config-resolver\/v\d+\/configuration(?:\/[^?#]*)?|nebula\/v\d+\/configuration\/attributes)(?:\?[^#]*)?$ url script-response-body https://raw.githubusercontent.com/enenen521/QL/main/Scripts/SpotifyFeedFilters/spot-proto-ev3.js
-
-# 可选：去掉条件请求头，避免服务端 304 让 App 继续用未改写的本地缓存（仓库已有脚本，此前未被任何配置引用）
-^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com(?::443)?\/(?:remote-config-resolver|nebula)\/ url script-request-header https://raw.githubusercontent.com/enenen521/QL/main/Scripts/spot-del-inm.js
