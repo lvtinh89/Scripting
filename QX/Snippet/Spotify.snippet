@@ -7,8 +7,8 @@ hostname = spclient.wg.spotify.com, *-spclient.spotify.com
 
 ^https:\/\/.*spotify\.com.*\/ads\/ url reject
 ^https:\/\/.*spotify\.com.*\/ad-logic\/ url reject
-
 ^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com(?::443)?\/(?:(?:ads|ad-logic)\/[^?#]*|premium-marketing\/upsellOffer\/?|(?:[^/?#]+\/)*ad-on-app-open\/?)(?:\?[^#]*)?$ url reject
+
 ^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com(?::443)?\/browsita\/v\d+\/browse(?=[/?#]|$) url script-response-body https://raw.githubusercontent.com/enenen521/QL/main/Scripts/SpotifyFeedFilters/spot-NoSearchAd.js
 ^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com(?::443)?\/casita\/v\d+\/home\/ url script-response-body https://raw.githubusercontent.com/enenen521/QL/main/Scripts/SpotifyFeedFilters/spot-NoHomeAd.js
 ^https:\/\/(?:spclient\.wg|[\w-]+-spclient)\.spotify\.com(?::443)?\/scrollsita\/v\d+\/scroll\/spotify(?=[/?#]|$) url script-response-body https://raw.githubusercontent.com/enenen521/QL/main/Scripts/SpotifyFeedFilters/spot-NoScrollAd.js
