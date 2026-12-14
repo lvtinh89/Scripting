@@ -1,3 +1,4 @@
+// Adapted for Quantumult X from https://raw.githubusercontent.com/devchristian1337/loon-plugins/b887f0db834cd91412dfbc69f7e09ff1f1a0bc1c/Scripts/Spotify/spot-NoHomeAd.js
 // Removes advertising sections from the Spotify Home feed (casita/v1/home/*).
 // The response is a protobuf: field 1 wraps the list of sections, each section is a
 // field-1 message whose first field is a header ("spotify:section:<id>|<name>") followed
@@ -5,9 +6,21 @@
 // identified by name (e.g. "brand-ad", the video HPTO shown under the shortcuts) or by
 // their content field (20: brand ad, 21: legacy home ad). The whole section is dropped
 // and the wrapper is re-encoded; anything unexpected passes through unchanged.
+// When the "hide_podcast_recs" argument is on (default off), the podcast and video episode
+// suggestions ("Episodes to try" and similar, sections named "podcast-recs-*") are dropped
+// too, on the main feed only (home/default): the feeds behind the chips are left alone.
 
 const AD_NAME = /\|(?:brand-ad|hpto|[a-z0-9-]*-ad)$/;
 const AD_FIELDS = new Set([20, 21]);
+const PODCAST_RECS_NAME = /\|podcast-recs[^|]*$/;
+const MAIN_FEED = /\/casita\/v\d+\/home\/default(?:[?#]|$)/;
+
+function hidePodcastRecs() {
+  const value = typeof $argument === "object" && $argument ? $argument.hide_podcast_recs : undefined;
+  if (value !== true && value !== "true") return false;
+  const url = typeof $request !== "undefined" && $request ? String($request.url || "") : "";
+  return MAIN_FEED.test(url);
+}
 
 function readVarint(buf, pos) {
   let value = 0;
@@ -52,7 +65,7 @@ function isAd(info) {
   return info !== null && (AD_NAME.test(info.name) || AD_FIELDS.has(info.contentField));
 }
 
-function stripAds(body) {
+function stripSections(body, podcastRecs) {
   // Top level: field 1 (key 0x0a) wrapping the section list.
   let r = readVarint(body, 0);
   if (r.value !== 0x0a) return null;
@@ -63,6 +76,7 @@ function stripAds(body) {
 
   const kept = [];
   let removed = 0;
+  let hidden = 0;
   let pos = listStart;
   while (pos < listEnd) {
     const itemStart = pos;
@@ -77,12 +91,15 @@ function stripAds(body) {
     if (isAd(info)) {
       removed++;
       console.log(`Spotify Home: removed section ${info.name.slice(info.name.indexOf("|") + 1)}`);
+    } else if (podcastRecs && info !== null && PODCAST_RECS_NAME.test(info.name)) {
+      hidden++;
     } else {
       kept.push(item);
     }
     pos = itemEnd;
   }
-  if (removed === 0) return null;
+  if (hidden > 0) console.log(`Spotify Home: hidden ${hidden} podcast recommendation section${hidden === 1 ? "" : "s"}`);
+  if (removed === 0 && hidden === 0) return null;
 
   const newListLen = kept.reduce((n, item) => n + item.length, 0);
   const prefix = [0x0a].concat(writeVarint(newListLen));
@@ -99,13 +116,16 @@ function stripAds(body) {
 }
 
 try {
-  const body = $response.body;
-  const bytes = body instanceof Uint8Array ? body : new Uint8Array(body);
-  const out = stripAds(bytes);
+  const body = $response.bodyBytes;
+  if (!(body instanceof ArrayBuffer)) {
+    throw new Error("Binary response body unavailable");
+  }
+  const bytes = new Uint8Array(body);
+  const out = stripSections(bytes, hidePodcastRecs());
   if (out) {
-    $done({ body: out });
+    $done({ bodyBytes: out.buffer.slice(out.byteOffset, out.byteOffset + out.byteLength) });
   } else {
-    console.log("Spotify Home: no ad section found");
+    console.log("Spotify Home: nothing to remove");
     $done({});
   }
 } catch (e) {
